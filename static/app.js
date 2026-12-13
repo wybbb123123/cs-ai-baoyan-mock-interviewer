@@ -3,7 +3,9 @@
 
   const STORAGE_MINEFIELDS_KEY = "baoyan_mock_minefields_v1";
   const STORAGE_MISTAKES_KEY = "baoyan_mock_mistakes_v1";
+  const STORAGE_ASKED_KEY = "baoyan_mock_asked_v1";
   const MAX_MISTAKES = 30;
+  const MAX_ASKED = 20;
 
   const state = {
     view: "setup",
@@ -43,6 +45,7 @@
     mistakeFilter: "all",
     activeReanswerSource: "diagnosis", // "diagnosis" | "mistake"
     activeMistakeId: null,
+    sessionPriorAsked: [],
     // Voice recording
     mediaRecorder: null,
     mediaStream: null,
@@ -163,6 +166,35 @@
       span.textContent = t;
       box.appendChild(span);
     });
+  }
+
+  // ---------------- Recent Asked Questions Persistence ----------------
+  const STAGE_LABEL_MAP = {
+    english: "英文",
+    research: "科研",
+    foundation: "基础",
+    algorithm: "算法",
+    boundary: "边界",
+  };
+
+  function loadAskedQuestions() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_ASKED_KEY) || "[]");
+      return Array.isArray(saved) ? saved.filter((s) => typeof s === "string").slice(-MAX_ASKED) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function recordAskedQuestion(stage, question) {
+    const clean = (question || "").replace(/\s+/g, " ").trim().slice(0, 110);
+    if (!clean) return;
+    const entry = `[${STAGE_LABEL_MAP[stage] || stage}] ${clean}`;
+    const list = loadAskedQuestions().filter((item) => item !== entry);
+    list.push(entry);
+    try {
+      localStorage.setItem(STORAGE_ASKED_KEY, JSON.stringify(list.slice(-MAX_ASKED)));
+    } catch (_) {}
   }
 
   // ---------------- Mistake Book Persistence ----------------
@@ -776,6 +808,7 @@
     state.summary = null;
     state.currentStage = "english";
     state.currentFollowup = 0;
+    state.sessionPriorAsked = loadAskedQuestions();
 
     $("chat-history").textContent = "";
     $("interview-answer").value = "";
@@ -816,6 +849,7 @@
           config: {
             ...state.config,
             pending_mistakes: getPendingMistakesForConfig(),
+            recent_asked_questions: state.sessionPriorAsked || [],
           },
           stage,
           followup_index: followupIndex,
@@ -874,6 +908,7 @@
         throw new Error("连接意外中断，未收到提问内容");
       }
 
+      recordAskedQuestion(stage, state.currentQuestionText);
       state.isStreaming = false;
       $("btn-submit-answer").disabled = false;
       $("interview-answer").focus();

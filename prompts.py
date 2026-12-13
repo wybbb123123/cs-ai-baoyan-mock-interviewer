@@ -79,14 +79,21 @@ def build_interviewer_messages(req: InterviewNextRequest) -> List[dict]:
     if req.config.minefield_tags:
         tags_str = "；".join(req.config.minefield_tags)
         minefield_note += (
-            f"\n【定向复查指令】该考生上一场暴露过以下高频雷区：{tags_str}。"
-            "在合适的问题串里自然设套复查这些毛病，看他这次是否真改过来了（但不要直接点破你在复查）。"
+            f"\n【定向复查指令】该考生上一场暴露过以下高频薄弱点：{tags_str}。"
+            "在合适的问题串里自然复查这些毛病，看他这次是否真改过来了（但不要直接点破你在复查）。"
         )
     if req.config.pending_mistakes:
         mistakes_str = "\n- ".join(req.config.pending_mistakes)
         minefield_note += (
             f"\n【历史未攻克错题复查】该考生错题本里还有以下尚未攻克的薄弱题：\n- {mistakes_str}\n"
             "如果当前阶段刚好对应其中某项，请不要原封不动照抄旧题，而是换一个切入角度或追问方式复查他在该薄弱点上是否真补上了（同样不要点破你在看他的错题本）。"
+        )
+    if req.config.recent_asked_questions:
+        asked_str = "\n- ".join(req.config.recent_asked_questions[-15:])
+        minefield_note += (
+            f"\n【往期已考题去重】该考生在之前的模拟面试中已经回答过以下题目（不要重复出相同原题；"
+            "若仍用同一份简历模拟，请改问其他项目细节、不同基础知识点或不同算法题型，或在科研环节换全新切入角度）：\n"
+            f"- {asked_str}\n"
         )
 
     length_rule = (

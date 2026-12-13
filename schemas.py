@@ -59,6 +59,7 @@ class InterviewConfig(BaseModel):
     english_mode: Literal["research_en", "abstract_translate", "self_intro"] = "research_en"
     minefield_tags: List[str] = Field(default_factory=list, max_length=5)
     pending_mistakes: List[str] = Field(default_factory=list, max_length=5)
+    recent_asked_questions: List[str] = Field(default_factory=list, max_length=20)
 
 
 class QATurn(BaseModel):
