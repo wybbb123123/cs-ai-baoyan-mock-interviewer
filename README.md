@@ -68,8 +68,12 @@ uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1
 
 ---
 
-## 五、文件说明
+## 五、技术栈与文件说明
 
+- **技术栈**：Python + FastAPI + Pydantic（后端）、原生 HTML / CSS / JS（前端）、Gemini 4 Neon（面试与评判，兼容阿里云 DashScope）、Gemini 3.5 Flash（语音转文字）、PyMuPDF / python-pptx / python-docx（文档解析）、GCP 新加坡服务器 + Nginx + Let's Encrypt HTTPS。
+- **线上限流保护**：单 IP 每分钟 60 次、每天 600 次，全站每天 3000 次。
+
+主要文件：
 - `main.py`：后端服务（面试流式出题、复盘诊断、独立盲评、PDF/PPTX 解析、语音转文字）
 - `schemas.py`：面试 5 阶段流程控制、数据格式校验、过关等级判定
 - `prompts.py`：面试官、诊断官、盲评官三个角色的提示词
@@ -81,5 +85,6 @@ uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1
 
 ## 六、人工与 AI 分工说明
 
+- **原创说明**：本项目从零构建，**无 fork** 任何外部仓库。
+- **AI 生成与人工把关**：前后端代码和回归测试主要由 AI（Antigravity + Claude Opus）生成，由我主导全部需求调研、产品设计、代码审查、联调与真机实测排错。
 - **我主导完成的部分**：确定 CS/AI 陌生保研面这个切入点；完成覆盖“刚经历面试的学生 + 多次助面的博士生 + 招生教授”三个视角的 4 位一手访谈；对照实测纯 AI 的问题并敲定产品三步闭环；反复调整科研提问风格、表达自由度和错题本交互；在公网真机上测出并推动修复了中文 PDF 乱码、流式断连、语音识别 404 等实际问题。
-- **AI 协助完成的部分**：借助 Antigravity 和 Claude Opus 辅助整理社媒面经调研、编写前后端代码、生成回归测试脚本以及完成云端部署配置。
