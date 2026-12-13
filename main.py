@@ -57,7 +57,7 @@ INTERVIEWER_REASONING_EFFORT = os.getenv(
     "INTERVIEWER_REASONING_EFFORT", "low" if LLM_PROVIDER == "gemini" else ""
 ).strip().lower()
 EVALUATOR_REASONING_EFFORT = os.getenv(
-    "EVALUATOR_REASONING_EFFORT", "medium" if LLM_PROVIDER == "gemini" else ""
+    "EVALUATOR_REASONING_EFFORT", "low" if LLM_PROVIDER == "gemini" else ""
 ).strip().lower()
 GEMINI_ASR_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 ASR_MODEL = os.getenv("ASR_MODEL", "gemini-3.5-flash").strip()
