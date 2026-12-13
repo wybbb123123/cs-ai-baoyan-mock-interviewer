@@ -255,7 +255,7 @@
           .map((c) => c.category)
           .join("、");
         const qBrief = (m.key_question || "").replace(/\s+/g, " ").slice(0, 70);
-        return `[${m.stage_label}] 曾答崩点：${qBrief}${failedCats ? `（未过：${failedCats}）` : ""}`;
+        return `[${m.stage_label}] 曾未过关点：${qBrief}${failedCats ? `（未过：${failedCats}）` : ""}`;
       });
   }
 
@@ -417,7 +417,7 @@
         const origLabel = document.createElement("div");
         origLabel.className = "muted";
         origLabel.style.marginBottom = "4px";
-        origLabel.textContent = "当时答崩原答";
+        origLabel.textContent = "当时原答";
         const origBox = document.createElement("div");
         origBox.className = "answer-display";
         renderTextWithHighlights(origBox, m.key_answer, m.weak_quotes);
@@ -700,7 +700,7 @@
       }
       renderDiagnosisView();
       openReanswerView(0);
-      showToast("已加载演示漏洞卡（并自动收入错题本）：直接体验脱稿盲评重答");
+      showToast("已加载示例错题（并自动收入错题本）：直接体验脱稿盲评重答");
     } catch (e) {
       showToast("加载演示场次失败：" + e.message);
     }
@@ -1225,7 +1225,7 @@
     $("reanswer-stage-title").textContent =
       state.activeReanswerSource === "mistake"
         ? `错题重练 · ${diag.stage_label}`
-        : `漏洞卡重答 · ${diag.stage_label}`;
+        : `错题重答 · ${diag.stage_label}`;
 
     const ctxBox = $("reanswer-context-box");
     ctxBox.textContent = "";
@@ -1343,7 +1343,7 @@
       updateMistakeAfterGrade(diag.stage, diag.key_question, text, graded);
       renderReanswerResult(diag, graded);
       if (graded.verdict === "passed") {
-        showToast("已攻克！错题本已自动标绿消项");
+        showToast("已通过！错题本已自动标记为已攻克");
       }
     } catch (e) {
       aBadge.className = "verdict-badge verdict-failed";
@@ -1470,7 +1470,7 @@
 
     $("btn-clear-minefield").addEventListener("click", () => {
       saveMinefields([]);
-      showToast("已清除定向复查雷区");
+      showToast("已清除待复查薄弱点");
     });
 
     $("btn-review-minefields").addEventListener("click", () => {
@@ -1481,7 +1481,7 @@
       $("input-ppt").value = state.ppt_notes;
       $("input-private").value = state.private_materials;
       switchView("setup");
-      showToast("已将本场雷区带入配置页，点击开始即可定向复查");
+      showToast("已将本场薄弱点带入配置页，点击开始即可定向复查");
     });
 
     $("btn-reveal-hint").addEventListener("click", () => {
@@ -1494,7 +1494,7 @@
     // 禁止在重答框粘贴（防刷绿）
     $("reanswer-input").addEventListener("paste", (e) => {
       e.preventDefault();
-      showToast("防刷机制：重答框禁止粘贴，请用自己的话重新组织作答");
+      showToast("重答框禁止粘贴，请用自己的话重新组织作答");
     });
 
     $("btn-submit-reanswer").addEventListener("click", submitReanswer);
