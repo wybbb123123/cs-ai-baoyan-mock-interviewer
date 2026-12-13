@@ -1048,3 +1048,32 @@ textarea:focus {
   0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.25); }
   50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
 }
+
+/* Re-answer live grading status bar */
+.loading-status-bar {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spinner-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+  animation: pulse-blue 1s infinite;
+}
+
+@keyframes pulse-blue {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}

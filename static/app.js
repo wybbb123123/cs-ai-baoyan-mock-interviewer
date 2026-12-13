@@ -1295,8 +1295,25 @@
     stopReanswerTimer();
     const overtime = Math.max(0, state.reanswerElapsed - state.reanswerLimit);
     const btn = $("btn-submit-reanswer");
+    const loadingBar = $("reanswer-loading-bar");
+    const loadingText = $("reanswer-loading-text");
+    const aBadge = $("after-badge");
     btn.disabled = true;
-    btn.textContent = "独立盲评判定中...";
+    btn.textContent = "独立盲评中...";
+    aBadge.className = "verdict-badge verdict-pending";
+    aBadge.textContent = "独立盲评中...";
+    $("reanswer-result-box").classList.add("hidden");
+    let waitSec = 0;
+    if (loadingBar && loadingText) {
+      loadingText.textContent = "独立盲评中（已用时 0s），正在逐条核验冻结得分点与事实锚点...";
+      loadingBar.classList.remove("hidden");
+    }
+    const waitTimer = setInterval(() => {
+      waitSec += 1;
+      if (loadingText) {
+        loadingText.textContent = `独立盲评中（已用时 ${waitSec}s），正在逐条核验冻结得分点与事实锚点...`;
+      }
+    }, 1000);
 
     try {
       const res = await fetch("/api/reanswer/grade", {
@@ -1329,8 +1346,12 @@
         showToast("已攻克！错题本已自动标绿消项");
       }
     } catch (e) {
+      aBadge.className = "verdict-badge verdict-failed";
+      aBadge.textContent = "盲评中断，请重试";
       showToast("盲评失败：" + e.message, 4000);
     } finally {
+      clearInterval(waitTimer);
+      if (loadingBar) loadingBar.classList.add("hidden");
       btn.disabled = false;
       $("btn-submit-reanswer").textContent = "提交验收";
     }
