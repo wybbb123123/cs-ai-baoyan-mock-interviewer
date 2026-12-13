@@ -996,7 +996,7 @@
     const promises = entries.map(async ([stage, turns], idx) => {
       if (idx > 0) await new Promise((r) => setTimeout(r, idx * 300));
       const controller = new AbortController();
-      const tid = setTimeout(() => controller.abort(), 50000);
+      const tid = setTimeout(() => controller.abort(), 90000);
       try {
         const res = await fetch("/api/diagnose/thread", {
           method: "POST",
