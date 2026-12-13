@@ -993,10 +993,9 @@
 
     $("diag-status-text").textContent = `诊断中（0 / ${total}）...`;
 
-    const promises = entries.map(async ([stage, turns], idx) => {
-      if (idx > 0) await new Promise((r) => setTimeout(r, idx * 300));
+    for (const [stage, turns] of entries) {
       const controller = new AbortController();
-      const tid = setTimeout(() => controller.abort(), 90000);
+      const tid = setTimeout(() => controller.abort(), 75000);
       try {
         const res = await fetch("/api/diagnose/thread", {
           method: "POST",
@@ -1034,9 +1033,7 @@
         completed += 1;
         showToast(`问题串 ${stage} 诊断失败：${e.message}`, 4000);
       }
-    });
-
-    await Promise.all(promises);
+    }
 
     if (state.diagnoses.length > 0) {
       const sumCtrl = new AbortController();
