@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS/AI 保研模拟面试官</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="btn-home">
+        <span class="brand-badge">CS / AI</span>
+        <span class="brand-title">保研模拟面试官</span>
+      </div>
+      <nav class="nav-steps" id="nav-steps">
+        <span class="nav-step active" data-view="setup">配置</span>
+        <span class="nav-step" data-view="interview">面试</span>
+        <span class="nav-step" data-view="diagnosis">诊断</span>
+        <span class="nav-step" data-view="reanswer">重答</span>
+      </nav>
+      <button id="btn-open-mistakes" class="btn-mistake-nav" type="button">
+        错题本 <span id="mistake-count-badge" class="mistake-badge hidden">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- ==================== 视图 1：配置 ==================== -->
+    <section id="view-setup" class="view">
+      <div class="hero-card">
+        <div class="hero-text">
+          <h1>把答崩的保研面试题，当场改到过关</h1>
+          <p class="subtitle">分段限时追问 · 冻结得分点盲评 · 红变绿重答对比</p>
+        </div>
+        <div class="hero-actions">
+          <button id="btn-quick-demo" class="btn btn-primary btn-lg">⚡ 体验漏洞卡重答</button>
+          <div class="preset-bar" id="preset-bar">
+            <button type="button" class="btn btn-ghost btn-sm preset-btn active" data-preset="vlm_paper">多模态论文</button>
+            <button type="button" class="btn btn-ghost btn-sm preset-btn" data-preset="embodied_rl">具身智能</button>
+            <button type="button" class="btn btn-ghost btn-sm preset-btn" data-preset="ai_systems">AI Systems</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="minefield-banner" class="minefield-banner hidden">
+        <div class="minefield-banner-head">
+          <strong>定向复查雷区</strong>
+          <button id="btn-clear-minefield" class="btn-link">清除</button>
+        </div>
+        <div id="minefield-banner-tags" class="tag-list"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>面试材料</h2>
+            <span class="pill pill-blue">面试官可见</span>
+          </div>
+          <div class="field-label-row">
+            <label class="field-label" for="input-resume">个人简历</label>
+            <label class="btn-upload" for="file-resume">上传 PDF / Word</label>
+            <input id="file-resume" type="file" accept=".pdf,.docx,.txt,.md" class="hidden" />
+          </div>
+          <textarea id="input-resume" rows="10" placeholder="粘贴脱敏简历文本，或点击右上角上传 PDF / Word..."></textarea>
+
+          <div class="field-label-row">
+            <label class="field-label" for="input-ppt">PPT 要点（选填）</label>
+            <label class="btn-upload" for="file-ppt">上传 PPTX / PDF</label>
+            <input id="file-ppt" type="file" accept=".pptx,.pdf,.txt,.md" class="hidden" />
+          </div>
+          <textarea id="input-ppt" rows="4" placeholder="粘贴汇报核心要点，或上传 PPTX / PDF 自动提取..."></textarea>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>考场设置</h2>
+            <span class="pill pill-purple">双视角隔离</span>
+          </div>
+
+          <div class="field-label-row">
+            <label class="field-label" for="input-private">底层实验记录（选填 · 仅复盘核查）</label>
+            <label class="btn-upload" for="file-private">上传文档</label>
+            <input id="file-private" type="file" accept=".pdf,.docx,.txt,.md" class="hidden" />
+          </div>
+          <textarea id="input-private" rows="6" placeholder="粘贴实验细节、消融数据或排查笔记，面试官不可见..."></textarea>
+
+          <div class="config-grid">
+            <div class="config-item">
+              <label class="field-label">考官类型</label>
+              <div class="seg-group" id="cfg-peer">
+                <button type="button" class="seg-btn active" data-val="same_field">同行导师</button>
+                <button type="button" class="seg-btn" data-val="cross_field">非同行导师</button>
+              </div>
+            </div>
+
+            <div class="config-item">
+              <label class="field-label">压力档位</label>
+              <div class="seg-group" id="cfg-pressure">
+                <button type="button" class="seg-btn active" data-val="strict">严厉压力</button>
+                <button type="button" class="seg-btn" data-val="guided">温和引导</button>
+              </div>
+            </div>
+
+            <div class="config-item">
+              <label class="field-label">英文题型</label>
+              <div class="seg-group" id="cfg-english">
+                <button type="button" class="seg-btn active" data-val="research_en">讲科研</button>
+                <button type="button" class="seg-btn" data-val="abstract_translate">摘要翻译</button>
+                <button type="button" class="seg-btn" data-val="self_intro">自我介绍</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="start-bar">
+            <button id="btn-start-interview" class="btn btn-primary btn-lg full-width">
+              开始面试
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：面试 ==================== -->
+    <section id="view-interview" class="view hidden">
+      <div class="exam-header card">
+        <div class="stage-bar" id="stage-bar">
+          <div class="stage-pill" data-stage="english">英文</div>
+          <div class="stage-pill" data-stage="research">科研</div>
+          <div class="stage-pill" data-stage="foundation">基础</div>
+          <div class="stage-pill" data-stage="algorithm">算法</div>
+          <div class="stage-pill" data-stage="boundary">边界</div>
+        </div>
+        <div class="exam-meta">
+          <div class="timer-box" id="interview-timer">
+            <span class="timer-value" id="interview-timer-val">02:30</span>
+          </div>
+          <div class="exam-controls">
+            <button id="btn-toggle-guided" class="btn btn-outline btn-sm">切引导档</button>
+            <button id="btn-early-finish" class="btn btn-warning btn-sm hidden">提前交卷</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-panel card">
+        <div id="chat-history" class="chat-history"></div>
+
+        <div class="composer">
+          <div class="composer-tip">
+            <span id="current-turn-hint">等待出题...</span>
+          </div>
+          <textarea id="interview-answer" rows="4" placeholder="输入你的回答..."></textarea>
+          <div class="composer-actions">
+            <button id="btn-voice-interview" type="button" class="btn btn-outline btn-voice">🎙 语音输入</button>
+            <button id="btn-submit-answer" class="btn btn-primary" disabled>提交回答</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 3：诊断 ==================== -->
+    <section id="view-diagnosis" class="view hidden">
+      <div class="diag-header card">
+        <div>
+          <h2>面试诊断</h2>
+          <p class="muted" id="diag-status-text">正在诊断...</p>
+        </div>
+        <button id="btn-back-setup" class="btn btn-secondary btn-sm">返回配置</button>
+      </div>
+
+      <div id="summary-card" class="summary-card card hidden">
+        <div class="summary-top">
+          <div>
+            <h3>本场雷区</h3>
+            <p id="summary-overall" class="summary-comment"></p>
+          </div>
+          <button id="btn-review-minefields" class="btn btn-primary btn-sm">带着雷区复查</button>
+        </div>
+        <div id="summary-tags" class="tag-list"></div>
+      </div>
+
+      <div id="diagnosis-list" class="diagnosis-list"></div>
+    </section>
+
+    <!-- ==================== 视图 4：重答 ==================== -->
+    <section id="view-reanswer" class="view hidden">
+      <div class="reanswer-topbar card">
+        <div class="reanswer-title-wrap">
+          <button id="btn-back-diagnosis" class="btn btn-secondary btn-sm">← 返回</button>
+          <h2 id="reanswer-stage-title">漏洞卡重答</h2>
+        </div>
+        <div class="timer-box" id="reanswer-timer">
+          <span class="timer-value" id="reanswer-timer-val">02:30</span>
+        </div>
+      </div>
+
+      <div class="question-banner card">
+        <div id="reanswer-context-box" class="context-box hidden"></div>
+        <div id="reanswer-question" class="q-text"></div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="card compare-col col-before">
+          <div class="col-head">
+            <h3>第 1 遍</h3>
+            <span id="before-badge" class="verdict-badge verdict-failed">✗ 未过关</span>
+          </div>
+          <div class="verdict-quote-box">
+            <p id="before-professor-verdict"></p>
+          </div>
+          <div id="before-answer-box" class="answer-display"></div>
+          <ul id="before-checklist" class="checklist-ul"></ul>
+        </div>
+
+        <div class="card compare-col col-after">
+          <div class="col-head">
+            <h3>重答验收</h3>
+            <span id="after-badge" class="verdict-badge verdict-pending">待提交</span>
+          </div>
+
+          <div class="hint-box">
+            <div class="hint-head">
+              <div id="reanswer-category-tags" class="tag-list" style="margin-top:0"></div>
+              <button id="btn-reveal-hint" class="btn-link">看完整标准</button>
+            </div>
+            <ul id="reanswer-full-hints" class="full-hints hidden"></ul>
+          </div>
+
+          <textarea id="reanswer-input" rows="7" placeholder="用自己的话重新作答（禁止粘贴）..."></textarea>
+
+          <div class="composer-actions">
+            <button id="btn-voice-reanswer" type="button" class="btn btn-outline btn-voice">🎙 语音输入</button>
+            <button id="btn-submit-reanswer" class="btn btn-primary">提交验收</button>
+          </div>
+
+          <div id="reanswer-result-box" class="reanswer-result hidden">
+            <div id="reanswer-fact-warning" class="fact-warning hidden"></div>
+            <p id="reanswer-brief-comment" class="brief-comment"></p>
+            <ul id="after-checklist" class="checklist-ul"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 5：错题本 ==================== -->
+    <section id="view-mistakes" class="view hidden">
+      <div class="diag-header card">
+        <div>
+          <h2>错题本</h2>
+          <p class="muted" id="mistakes-summary-text">未过关的题目会自动沉淀在这里，独立盲评通过后自动消项。</p>
+        </div>
+        <div class="mistakes-head-actions">
+          <div class="seg-group" id="mistake-filter-group">
+            <button type="button" class="seg-btn active" data-filter="all">全部</button>
+            <button type="button" class="seg-btn" data-filter="pending">待攻克</button>
+            <button type="button" class="seg-btn" data-filter="passed">已攻克</button>
+          </div>
+          <button id="btn-clear-mistakes" class="btn btn-outline btn-sm">清空</button>
+          <button id="btn-mistakes-back" class="btn btn-secondary btn-sm">返回配置</button>
+        </div>
+      </div>
+
+      <div id="mistakes-empty" class="card empty-state hidden">
+        <p>暂无错题记录。完成一次模拟面试，或点击首页「⚡ 体验漏洞卡重答」，未过关的题目会自动收入错题本。</p>
+      </div>
+
+      <div id="mistakes-list" class="diagnosis-list"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
