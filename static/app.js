@@ -958,11 +958,15 @@
 
     $("diag-status-text").textContent = `诊断中（0 / ${total}）...`;
 
-    const promises = entries.map(async ([stage, turns]) => {
+    const promises = entries.map(async ([stage, turns], idx) => {
+      if (idx > 0) await new Promise((r) => setTimeout(r, idx * 300));
+      const controller = new AbortController();
+      const tid = setTimeout(() => controller.abort(), 50000);
       try {
         const res = await fetch("/api/diagnose/thread", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             resume: state.resume,
             ppt_notes: state.ppt_notes,
@@ -971,6 +975,7 @@
             turns,
           }),
         });
+        clearTimeout(tid);
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
           throw new Error(err.detail || `HTTP ${res.status}`);
@@ -990,6 +995,7 @@
             : `诊断完成（${total} 项）`;
         renderDiagnosisView();
       } catch (e) {
+        clearTimeout(tid);
         completed += 1;
         showToast(`问题串 ${stage} 诊断失败：${e.message}`, 4000);
       }
@@ -998,12 +1004,16 @@
     await Promise.all(promises);
 
     if (state.diagnoses.length > 0) {
+      const sumCtrl = new AbortController();
+      const sumTid = setTimeout(() => sumCtrl.abort(), 35000);
       try {
         const sumRes = await fetch("/api/diagnose/summary", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: sumCtrl.signal,
           body: JSON.stringify({ diagnoses: state.diagnoses }),
         });
+        clearTimeout(sumTid);
         if (sumRes.ok) {
           state.summary = await sumRes.json();
           if (state.summary.minefield_tags && state.summary.minefield_tags.length > 0) {
@@ -1011,7 +1021,9 @@
           }
           renderSummaryCard();
         }
-      } catch (_) {}
+      } catch (_) {
+        clearTimeout(sumTid);
+      }
     }
   }
 
