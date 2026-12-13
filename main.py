@@ -87,8 +87,8 @@ def _append_debug_log(event_type: str, payload: Dict[str, Any]) -> None:
 client = AsyncOpenAI(
     api_key=API_KEY or "MISSING_KEY",
     base_url=BASE_URL,
-    timeout=60.0,
-    max_retries=1,
+    timeout=40.0,
+    max_retries=0,
 )
 
 app = FastAPI(title="CS/AI 保研模拟面试官", version="1.0.0")
@@ -148,17 +148,19 @@ async def _call_json_with_retry(
     model: str = EVALUATOR_MODEL,
     temperature: float = 0.15,
 ) -> T:
-    """调用非推理 chat 模型 JSON 模式 + Pydantic v2 严格校验，失败自动重试 1 次。"""
+    """调用 chat 模型 JSON 模式 + Pydantic v2 严格校验，失败或超时自动回退快速模型重试 1 次。"""
     last_err: Any = None
+    fallback_model = ASR_MODEL if (LLM_PROVIDER == "gemini" and ASR_MODEL) else model
     for attempt in range(2):
+        cur_model = model if attempt == 0 else fallback_model
         try:
             kwargs: Dict[str, Any] = {
-                "model": model,
+                "model": cur_model,
                 "messages": messages,
                 "temperature": temperature,
                 "response_format": {"type": "json_object"},
             }
-            if EVALUATOR_REASONING_EFFORT:
+            if EVALUATOR_REASONING_EFFORT and cur_model == model:
                 kwargs["reasoning_effort"] = EVALUATOR_REASONING_EFFORT
             if EXTRA_BODY:
                 kwargs["extra_body"] = EXTRA_BODY
